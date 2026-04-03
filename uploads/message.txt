@@ -1,0 +1,108 @@
+import { Hono } from "hono";
+import { pool } from "../DB/DB.js";
+
+const Maps = new Hono();
+
+// --- ส่วนเดิม: ดึงข้อมูลพิกัดทั้งหมดมาแสดงบนแผนที่ ---
+// GET /all-locations
+Maps.get("/all-locations", async (c) => {
+  try {
+    const query = `
+      SELECT 
+        w.id, w.job_name, w.job_type, w.job_location, w.status, w.priority, w.details,
+        e.name as technician_name, e.address as technician_pos, e.job_position
+      FROM public.worksheet w
+      LEFT JOIN public.employees e ON w.technician_id = e.id
+      WHERE w.job_location IS NOT NULL
+      ORDER BY w.id DESC
+    `;
+    const result = await pool.query(query);
+    return c.json({ success: true, data: result.rows });
+  } catch (error) {
+    return c.json({ success: false, message: error.message }, 500);
+  }
+});
+
+// --- ส่วนใหม่: บันทึกพิกัดสถานที่ปฏิบัติงานลงในใบงาน ---
+// POST /add-location
+Maps.post("/add-location", async (c) => {
+  try {
+    const { latitude, longitude, location_name, job_id, description } = await c.req.json();
+    
+    // รวม latitude และ longitude เป็น string "lat, lng" เพื่อให้ React นำไป parse ต่อได้ง่าย
+    const locationString = `${latitude}, ${longitude}`;
+
+    const query = `
+      UPDATE public.worksheet 
+      SET 
+        job_location = $1, 
+        job_name = COALESCE($2, job_name), 
+        details = COALESCE($3, details)
+      WHERE id = $4
+      RETURNING *;
+    `;
+
+    const result = await pool.query(query, [locationString, location_name, description, job_id]);
+
+    if (result.rowCount === 0) {
+      return c.json({ success: false, message: "ไม่พบใบงาน (Job ID) ที่ระบุ" }, 404);
+    }
+
+    return c.json({ 
+      success: true, 
+      data: result.rows[0], 
+      message: "บันทึกพิกัดหน้างานสำเร็จ" 
+    });
+  } catch (error) {
+    return c.json({ success: false, message: error.message }, 500);
+  }
+});
+
+// --- ส่วนใหม่: ดึงข้อมูลพิกัดเฉพาะใบงานนั้นๆ ---
+// GET /:id
+Maps.get("/:id", async (c) => {
+  const id = c.req.param("id");
+  try {
+    const query = `
+      SELECT w.*, e.name as staff_name, e.address as staff_location
+      FROM public.worksheet w
+      LEFT JOIN public.employees e ON w.technician_id = e.id
+      WHERE w.id = $1
+    `;
+    const result = await pool.query(query, [id]);
+    
+    if (result.rowCount === 0) {
+      return c.json({ success: false, message: "ไม่พบข้อมูลใบงาน" }, 404);
+    }
+    
+    return c.json({ success: true, data: result.rows[0] });
+  } catch (error) {
+    return c.json({ success: false, message: error.message }, 500);
+  }
+});
+
+// --- ส่วนใหม่: ลบพิกัดออกจากใบงาน (ล้างค่า location) ---
+// DELETE /delete-location/:id
+Maps.delete("/delete-location/:id", async (c) => {
+  const id = c.req.param("id");
+  try {
+    // ใช้ UPDATE เพื่อตั้งค่า job_location เป็น NULL แทนการลบแถว (เพื่อให้ใบงานยังอยู่)
+    const query = `
+      UPDATE public.worksheet 
+      SET job_location = NULL 
+      WHERE id = $1
+      RETURNING id;
+    `;
+    const result = await pool.query(query, [id]);
+
+    if (result.rowCount === 0) {
+      return c.json({ success: false, message: "ไม่พบข้อมูลที่ต้องการลบ" }, 404);
+    }
+
+    return c.json({ success: true, message: "ลบพิกัดออกจากหน้างานเรียบร้อยแล้ว" });
+  } catch (error) {
+    return c.json({ success: false, message: error.message }, 500);
+  }
+});
+
+export default Maps;

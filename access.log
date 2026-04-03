@@ -1,0 +1,39 @@
+[20/3/2569 14:41:42] SYSTEM: Server started and standby.
+[20/3/2569 14:41:50] SECURE_DATA: Received Ciphertext[6d3e1a332749586cc40e5470ca959fff] -> Decrypted[sd]
+[20/3/2569 14:42:01] LOGIN: User[admin] logged in successfully.
+[20/3/2569 14:44:00] SECURE_DATA: Received Ciphertext[76a810141bdd358ae02cf4a4c252b74b] -> Decrypted[as]
+[20/3/2569 14:44:02] SECURE_DATA: Received Ciphertext[76a810141bdd358ae02cf4a4c252b74b] -> Decrypted[as]
+[20/3/2569 14:44:10] LOGIN: User[admin] logged in successfully.
+[20/3/2569 14:44:19] SYSTEM: Server started and standby.
+[20/3/2569 14:44:21] SECURE_DATA: Received Ciphertext[76a810141bdd358ae02cf4a4c252b74b] -> Decrypted[as]
+[20/3/2569 14:44:24] SECURE_DATA: Received Ciphertext[6d3e1a332749586cc40e5470ca959fff] -> Decrypted[sd]
+[20/3/2569 14:44:30] SECURE_DATA: Received Ciphertext[26620a67045bf7cdc1e83c3739e43349] -> Decrypted[sdw]
+[20/3/2569 14:45:52] SECURE_DATA: Received Ciphertext[76a810141bdd358ae02cf4a4c252b74b] -> Decrypted[as]
+[20/3/2569 14:45:55] SECURE_DATA: Received Ciphertext[a8187dfc518924cb7f1ebd3ed6622d6b] -> Decrypted[s]
+[20/3/2569 14:45:57] SECURE_DATA: Received Ciphertext[3e0c7910f1311e4f9d24bace7894e334] -> Decrypted[sdsd]
+[20/3/2569 14:46:15] LOGIN: User[admin] logged in successfully.
+[20/3/2569 14:46:25] SECURE_DATA: Received Ciphertext[6d3e1a332749586cc40e5470ca959fff] -> Decrypted[sd]
+[20/3/2569 14:46:29] SECURE_DATA: Received Ciphertext[6d3e1a332749586cc40e5470ca959fff] -> Decrypted[sd]
+[20/3/2569 14:47:19] SECURE_DATA: Received Ciphertext[6d3e1a332749586cc40e5470ca959fff] -> Decrypted[sd]
+[20/3/2569 14:47:21] LOGIN_ERROR: Missing password fields for user[].
+[20/3/2569 14:48:16] SYSTEM_BOOT: Server started successfully.
+[20/3/2569 14:48:19] SECURE_DATA: Cipher[6d3e1a332749586cc40e5470ca959fff] -> Plaintext[sd]
+[20/3/2569 14:48:50] SYSTEM_BOOT: Server started.
+[20/3/2569 14:48:52] SECURE_DATA: Cipher[72a7e0bb0700e62a1bbe5567d0ddc48b] -> Plaintext[d]
+[20/3/2569 14:48:58] SECURE_DATA: Cipher[10ec3c36573d08f7f3ce177f6386a476] -> Plaintext[sdd]
+[20/3/2569 14:49:04] LOGIN_FAIL: Passwords mismatch for admin
+[20/3/2569 14:49:12] SECURE_DATA: Cipher[3e0c7910f1311e4f9d24bace7894e334] -> Plaintext[sdsd]
+[20/3/2569 14:50:08] SECURE_DATA: Cipher[6d3e1a332749586cc40e5470ca959fff] -> Plaintext[sd]
+[20/3/2569 14:50:44] SECURE_DATA: Cipher[6d3e1a332749586cc40e5470ca959fff] -> Plaintext[sd]
+[20/3/2569 14:50:54] SECURE_DATA: Cipher[45a3593d1f1e7e699e26dfb2945d41b9] -> Plaintext[hello]
+[20/3/2569 14:51:32] SECURE_DATA: Cipher[17d64b72c228edc69a39bf2fbf3882c0] -> Plaintext[ฟก]
+[20/3/2569 14:51:33] SECURE_DATA: Cipher[6d3e1a332749586cc40e5470ca959fff] -> Plaintext[sd]
+[20/3/2569 14:52:09] SECURE_DATA: Cipher[dc5298a68745f0f9312492e730cbb692] -> Plaintext[ad]
+[20/3/2569 14:52:19] SECURE_DATA: Cipher[6d3e1a332749586cc40e5470ca959fff] -> Plaintext[sd]
+[20/3/2569 14:52:25] SECURE_DATA: Cipher[6d3e1a332749586cc40e5470ca959fff] -> Plaintext[sd]
+[20/3/2569 14:52:33] SYSTEM_BOOT: Server started successfully.
+[20/3/2569 14:52:36] SECURE_DATA: Cipher[6d3e1a332749586cc40e5470ca959fff] -> Plaintext[sd]
+[20/3/2569 14:52:45] SYSTEM: Server started and standby.
+[20/3/2569 14:52:47] SECURE_DATA: Received Ciphertext[6d3e1a332749586cc40e5470ca959fff] -> Decrypted[sd]
+[20/3/2569 14:52:55] SYSTEM: Server started and standby.
+[20/3/2569 14:52:57] SECURE_DATA: Received Ciphertext[6d3e1a332749586cc40e5470ca959fff] -> Decrypted[sd]

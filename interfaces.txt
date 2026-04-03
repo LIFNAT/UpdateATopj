@@ -1,0 +1,8 @@
+﻿1. \Device\NPF_{C1B5B303-2E5A-49BE-9511-21FECFD7581E} (Local Area Connection* 8)
+2. \Device\NPF_{8B2C2080-0CC8-4737-B74C-4D3B75C76323} (Local Area Connection* 7)
+3. \Device\NPF_{3FF2BD86-7679-43E8-9984-508C3E56035D} (Local Area Connection* 6)
+4. \Device\NPF_{96BF7E57-252E-4F47-B5AB-14D6FACB356A} (Bluetooth Network Connection)
+5. \Device\NPF_{D2EBF145-379B-435C-9506-8568EEEE7FA7} (ZeroTier One [1c33c1ced01f5ddd])
+6. \Device\NPF_{4466E49E-9041-4EB7-85B9-7B1A83606BDB} (Ethernet)
+7. \Device\NPF_Loopback (Adapter for loopback traffic capture)
+8. etwdump (Event Tracing for Windows (ETW) reader)

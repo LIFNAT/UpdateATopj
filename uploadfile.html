@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload - SEC.IO</title>
+    <style>
+        :root { --bg: #0f172a; --sidebar: #1e293b; --card: #1e293b; --cyan: #22d3ee; --green: #10b981; --text-muted: #94a3b8; }
+        body { font-family: 'Consolas', monospace; background: var(--bg); color: #e2e8f0; margin: 0; display: flex; height: 100vh; }
+        #sidebar { width: 250px; background: var(--sidebar); border-right: 1px solid #334155; display: flex; flex-direction: column; padding: 20px; }
+        .nav-item { padding: 15px; border-radius: 8px; cursor: pointer; color: var(--text-muted); margin-bottom: 5px; }
+        .nav-item.active { background: #334155; color: white; border-left: 4px solid var(--cyan); }
+        main { flex-grow: 1; padding: 25px; overflow-y: auto; }
+        .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        .file-box { background: #020617; padding: 15px; border-radius: 8px; margin-top: 10px; display: flex; justify-content: space-between; border-left: 4px solid var(--cyan); }
+    </style>
+</head>
+<body>
+    <nav id="sidebar">
+        <h2 style="color:var(--cyan)">🛰️ SEC.IO</h2>
+        <div class="nav-item" onclick="location.href='index.html'">📊 Dashboard</div>
+        <div class="nav-item active" onclick="location.href='upload.html'">📂 File Manager</div>
+    </nav>
+
+    <main>
+        <h3>📂 FILE MANAGER</h3>
+        <div class="card">
+            <form id="upForm" style="display:flex; gap:10px;">
+                <input type="file" id="fInput" style="flex-grow:1; color:white;">
+                <button type="submit" style="background:var(--green); border:none; padding:10px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">UPLOAD</button>
+            </form>
+        </div>
+        <div id="fileList"></div>
+    </main>
+
+<script>
+    const API = "http://localhost:5000";
+
+    // เช็ค Login ทันทีที่เข้าหน้า
+    if(localStorage.getItem('isLoggedIn') !== 'true') { location.href = 'index.html'; }
+
+    async function loadFiles() {
+        const res = await fetch(`${API}/files`);
+        const files = await res.json();
+        const list = document.getElementById("fileList");
+        list.innerHTML = "";
+        files.forEach(f => {
+            list.innerHTML += `<div class="file-box">
+                <span>${f.originalName}</span>
+                <a href="${API}/uploads/${f.filename}" target="_blank" style="text-decoration:none;">💾</a>
+            </div>`;
+        });
+    }
+
+    document.getElementById('upForm').addEventListener('submit', async (e) => {
+        e.preventDefault(); // กันเด้ง!
+        const fd = new FormData();
+        fd.append("file", document.getElementById('fInput').files[0]);
+        await fetch(`${API}/upload`, { method: "POST", body: fd });
+        document.getElementById('fInput').value = "";
+        loadFiles();
+        alert("Upload Success!");
+    });
+
+    loadFiles();
+</script>
+</body>
+</html>
