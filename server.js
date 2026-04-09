@@ -26,18 +26,12 @@ let packetBuffer = [];
 let tsharkProcess = null;
 
 // ====================================================================
-// 🖥️ ดึง IP จริงของเครื่อง Server ตั้งแต่ตอน Boot
+// 🖥️ ดึง IP จริงของเครื่อง Server
 // ====================================================================
 function getLocalIPs() {
   const nets = os.networkInterfaces();
   const results = [];
-  const skipKeywords = [
-    "loopback",
-    "bluetooth",
-    "zerotier",
-    "virtualbox",
-    "vmware",
-  ];
+  const skipKeywords = ["loopback", "bluetooth", "zerotier", "virtualbox", "vmware"];
 
   for (const name of Object.keys(nets)) {
     const lowerName = name.toLowerCase();
@@ -51,12 +45,9 @@ function getLocalIPs() {
   return results;
 }
 
-// เลือก IP + Interface หลักของเครื่อง (ตัวแรกที่เจอ)
 const localNets = getLocalIPs();
 if (localNets.length === 0) {
-  console.error(
-    "❌ ไม่พบ Network Interface ที่ใช้งานได้ กรุณาตรวจสอบการเชื่อมต่อ",
-  );
+  console.error("❌ ไม่พบ Network Interface ที่ใช้งานได้ กรุณาตรวจสอบการเชื่อมต่อ");
   process.exit(1);
 }
 
@@ -68,10 +59,7 @@ console.log(`🖥️  Server IP   : ${MY_IP}`);
 console.log(`🌐 Interface   : ${MY_IFACE}`);
 if (localNets.length > 1) {
   console.log(
-    `ℹ️  พบ Interface อื่น: ${localNets
-      .slice(1)
-      .map((n) => `${n.iface} (${n.ip})`)
-      .join(", ")}`,
+    `ℹ️  พบ Interface อื่น: ${localNets.slice(1).map((n) => `${n.iface} (${n.ip})`).join(", ")}`
   );
 }
 console.log("=========================================");
@@ -90,46 +78,98 @@ if (!fs.existsSync(LOG_FILE)) {
   fs.writeFileSync(LOG_FILE, "#,TIME,SRC,DST,PROTO,ENCRYPTION,SIZE\n");
 }
 
-// --- ฐานข้อมูลจำลอง (Users) ---
+// ====================================================================
+// 👥 ฐานข้อมูล Users (In-Memory)
+// ====================================================================
 const USERS = {
-  admin: { password: "123", role: "admin" },
-  user1: { password: "123", role: "user" },
-  user2: { password: "123", role: "user" },
-  user3: { password: "123", role: "user" },
+  admin:   { password: "123", role: "admin" },
+  user1:   { password: "123", role: "user" },
+  user2:   { password: "123", role: "user" },
+  user3:   { password: "123", role: "user" },
   Tony111: { password: "123", role: "user" },
 };
 
 // ====================================================================
-// 🔐 API Login
+// 🔐 Middleware — ตรวจสอบ Admin
+// ====================================================================
+function isAdmin(req, res, next) {
+  const role = req.headers["role"];
+  if (role === "admin") {
+    next();
+  } else {
+    res.status(403).json({ success: false, message: "Admin only" });
+  }
+}
+
+// ====================================================================
+// 🔐 API — Login
 // ====================================================================
 app.post("/login", (req, res) => {
   const { username, password } = req.body;
   const user = USERS[username];
 
-  let clientIp =
-    req.headers["x-forwarded-for"] || req.socket.remoteAddress || "127.0.0.1";
-  if (typeof clientIp === "string") clientIp = clientIp.replace("::ffff:", "");
-
-  // ถ้า client เป็น localhost → ใช้ MY_IP แทน
-  if (clientIp === "::1" || clientIp === "127.0.0.1") {
-    clientIp = MY_IP;
-  }
-
   if (user && user.password === password) {
-    console.log(
-      `✅ Login Success: [${username}] Role: ${user.role} | IP: ${clientIp}`,
-    );
-    res.json({ success: true, role: user.role, detectedIp: clientIp });
+    console.log(`✅ Login OK: [${username}] role=${user.role}`);
+    res.json({
+      success: true,
+      role: user.role,
+      username: username,
+      detectedIp: req.socket.remoteAddress,
+    });
   } else {
-    console.log(`❌ Login Failed: [${username || "Unknown"}]`);
-    res
-      .status(401)
-      .json({ success: false, message: "Username หรือ Password ไม่ถูกต้อง" });
+    res.status(401).json({ success: false, message: "Username หรือ Password ไม่ถูกต้อง" });
   }
 });
 
 // ====================================================================
-// 🚀 เริ่ม TShark — filter เฉพาะ traffic ของ IP ตัวเอง
+// 👥 API — Users CRUD
+// ====================================================================
+
+// GET /users — ดึงรายชื่อทั้งหมด (admin only)
+app.get("/users", isAdmin, (req, res) => {
+  const userList = Object.keys(USERS).map((username) => ({
+    username,
+    role: USERS[username].role,
+  }));
+  res.json(userList);
+});
+
+// POST /users — เพิ่ม user ใหม่ (admin only)
+app.post("/users", isAdmin, (req, res) => {
+  const { username, password, role } = req.body;
+
+  if (!username || !password || !role) {
+    return res.status(400).json({ success: false, message: "กรุณากรอกข้อมูลให้ครบ (username, password, role)" });
+  }
+
+  if (USERS[username]) {
+    return res.status(409).json({ success: false, message: `Username "${username}" มีอยู่แล้ว` });
+  }
+
+  USERS[username] = { password, role };
+  console.log(`✅ Added user: [${username}] role=${role}`);
+  res.json({ success: true, message: `เพิ่มผู้ใช้ "${username}" สำเร็จ` });
+});
+
+// DELETE /users/:username — ลบ user (admin only)
+app.delete("/users/:username", isAdmin, (req, res) => {
+  const { username } = req.params;
+
+  if (username === "admin") {
+    return res.status(403).json({ success: false, message: "ไม่สามารถลบ admin ได้" });
+  }
+
+  if (!USERS[username]) {
+    return res.status(404).json({ success: false, message: `ไม่พบผู้ใช้ "${username}"` });
+  }
+
+  delete USERS[username];
+  console.log(`🗑️ Deleted user: [${username}]`);
+  res.json({ success: true, message: `ลบผู้ใช้ "${username}" สำเร็จ` });
+});
+
+// ====================================================================
+// 🚀 TShark — Packet Capture
 // ====================================================================
 async function startCapture() {
   if (tsharkProcess) {
@@ -137,38 +177,23 @@ async function startCapture() {
     return;
   }
 
-  console.log(
-    `🚀 เริ่ม Capture บน Interface "${MY_IFACE}" | Filter IP: ${MY_IP}`,
-  );
+  console.log(`🚀 เริ่ม Capture บน Interface "${MY_IFACE}" | Filter IP: ${MY_IP}`);
 
   tsharkProcess = spawn(TSHARK_PATH, [
-    "-i",
-    MY_IFACE,
+    "-i", MY_IFACE,
     "-n",
-    "-f",
-    `host ${MY_IP}`, // 👈 BPF filter: เฉพาะ traffic ของ IP ตัวเอง
-    "-T",
-    "fields",
-    "-e",
-    "ip.src",
-    "-e",
-    "ip.dst",
-    "-e",
-    "ip.proto",
-    "-e",
-    "frame.len",
-    "-e",
-    "tcp.srcport",
-    "-e",
-    "tcp.dstport",
-    "-e",
-    "udp.srcport",
-    "-e",
-    "udp.dstport",
-    "-e",
-    "tls.record.version",
-    "-E",
-    "separator=;",
+    "-f", `host ${MY_IP}`,
+    "-T", "fields",
+    "-e", "ip.src",
+    "-e", "ip.dst",
+    "-e", "ip.proto",
+    "-e", "frame.len",
+    "-e", "tcp.srcport",
+    "-e", "tcp.dstport",
+    "-e", "udp.srcport",
+    "-e", "udp.dstport",
+    "-e", "tls.record.version",
+    "-E", "separator=;",
   ]);
 
   tsharkProcess.stdout.on("data", (data) => {
@@ -186,20 +211,15 @@ async function startCapture() {
         if (protoNum === "6") {
           if (port === "443") {
             protoName = "HTTPS";
-            if (tlsVerHex.includes("0304")) encryption = "TLS 1.3";
+            if      (tlsVerHex.includes("0304")) encryption = "TLS 1.3";
             else if (tlsVerHex.includes("0303")) encryption = "TLS 1.2";
             else if (tlsVerHex.includes("0302")) encryption = "TLS 1.1";
             else if (tlsVerHex.includes("0301")) encryption = "TLS 1.0";
             else if (tlsVerHex.includes("0300")) encryption = "SSL 3.0";
             else encryption = "Encrypted";
-          } else if (port === "80") {
-            protoName = "HTTP";
-          } else if (port === "22") {
-            protoName = "SSH";
-            encryption = "Encrypted (SSH)";
-          } else {
-            protoName = "TCP";
-          }
+          } else if (port === "80")  { protoName = "HTTP"; }
+          else if (port === "22")  { protoName = "SSH"; encryption = "Encrypted (SSH)"; }
+          else                     { protoName = "TCP"; }
         } else if (protoNum === "17") {
           protoName = port === "53" ? "DNS" : "UDP";
         } else if (protoNum === "1") {
@@ -207,27 +227,25 @@ async function startCapture() {
         }
 
         const pktObj = {
-          src: parts[0],
-          dst: parts[1],
-          protocol: protoName,
+          src:        parts[0],
+          dst:        parts[1],
+          protocol:   protoName,
           encryption: encryption,
-          size: parseFloat((parseInt(parts[3] || 0) / 1024).toFixed(3)),
-          rawSize: parseInt(parts[3] || 0),
-          time: new Date().toLocaleTimeString(),
+          size:       parseFloat((parseInt(parts[3] || 0) / 1024).toFixed(3)),
+          rawSize:    parseInt(parts[3] || 0),
+          time:       new Date().toLocaleTimeString(),
         };
 
         packetBuffer.push(pktObj);
 
         globalPacketSeq++;
-        const displayEnc =
-          pktObj.encryption === "None" ? "ไม่เข้ารหัส" : pktObj.encryption;
+        const displayEnc = pktObj.encryption === "None" ? "ไม่เข้ารหัส" : pktObj.encryption;
         fileBuffer += `${globalPacketSeq},${pktObj.time},${pktObj.src},${pktObj.dst},${pktObj.protocol},${displayEnc},${pktObj.size} KB\n`;
       }
     });
   });
 
   tsharkProcess.stderr.on("data", (data) => {
-    // tshark มักส่ง info ออกมาทาง stderr — แสดงเฉพาะ error จริง
     const msg = data.toString().trim();
     if (msg && !msg.startsWith("Capturing on")) {
       console.warn("⚠️ TShark:", msg);
@@ -258,8 +276,7 @@ setInterval(() => {
 
         if (
           role === "admin" ||
-          (role === "user" &&
-            ipList.some((ip) => pkt.src === ip || pkt.dst === ip))
+          (role === "user" && ipList.some((ip) => pkt.src === ip || pkt.dst === ip))
         ) {
           socket.emit("packet-stream", pkt);
         }
@@ -287,13 +304,11 @@ setInterval(() => {
 // ====================================================================
 io.on("connection", (socket) => {
   socket.data = {
-    role: socket.handshake.query.role || "unknown",
-    myIp: socket.handshake.query.myIp || "",
+    role:        socket.handshake.query.role  || "unknown",
+    myIp:        socket.handshake.query.myIp  || "",
     isStreaming: false,
   };
-  console.log(
-    `🔌 Connected: role=${socket.data.role} | ip=${socket.data.myIp}`,
-  );
+  console.log(`🔌 Connected: role=${socket.data.role} | ip=${socket.data.myIp}`);
 
   socket.on("control-engine", (cmd) => {
     socket.data.isStreaming = cmd === "start";
@@ -305,6 +320,10 @@ io.on("connection", (socket) => {
   });
 });
 
+// ====================================================================
+// 🚀 Start Server
+// ====================================================================
 server.listen(5000, "0.0.0.0", () => {
   console.log("🚀 SEC.IO Backend Ready! | Port: 5000");
+  console.log("📋 Routes: POST /login | GET /users | POST /users | DELETE /users/:username");
 });

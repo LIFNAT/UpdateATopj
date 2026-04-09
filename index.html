@@ -5,7 +5,6 @@
     <title>SEC.IO v8.0 | Stable RBAC</title>
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- เพิ่ม crypto-js ที่มีอยู่แล้วในโปรเจค -->
     <script src="crypto-js.min.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap");
@@ -131,7 +130,6 @@
         min-height: 0;
       }
 
-      /* --- Toolbar กรองข้อมูล --- */
       .log-toolbar {
         display: flex;
         align-items: center;
@@ -140,7 +138,6 @@
         flex-wrap: wrap;
       }
 
-      /* ปุ่ม filter protocol */
       .proto-btn {
         padding: 4px 10px;
         border-radius: 6px;
@@ -153,47 +150,16 @@
         font-family: "JetBrains Mono", monospace;
         transition: all 0.15s;
       }
-      .proto-btn:hover {
-        border-color: var(--cyan);
-        color: var(--cyan);
-      }
-      .proto-btn.active {
-        background: var(--cyan);
-        color: #000;
-        border-color: var(--cyan);
-      }
-      .proto-btn[data-proto="HTTPS/HTTP"].active {
-        background: var(--green);
-        border-color: var(--green);
-      }
-      .proto-btn[data-proto="TCP"].active {
-        background: var(--cyan);
-        border-color: var(--cyan);
-      }
-      .proto-btn[data-proto="UDP"].active {
-        background: var(--yellow);
-        border-color: var(--yellow);
-      }
-      .proto-btn[data-proto="DNS"].active {
-        background: var(--blue);
-        border-color: var(--blue);
-      }
-      .proto-btn[data-proto="ICMP"].active {
-        background: var(--purple);
-        border-color: var(--purple);
-      }
-      .proto-btn[data-proto="SSH"].active {
-        background: #ec4899;
-        border-color: #ec4899;
-        color: #fff;
-      }
-      .proto-btn[data-proto="OTHER"].active {
-        background: #4b5563;
-        border-color: #4b5563;
-        color: #fff;
-      }
+      .proto-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+      .proto-btn.active { background: var(--cyan); color: #000; border-color: var(--cyan); }
+      .proto-btn[data-proto="HTTPS"].active { background: var(--green); border-color: var(--green); }
+      .proto-btn[data-proto="TCP"].active { background: var(--cyan); border-color: var(--cyan); }
+      .proto-btn[data-proto="UDP"].active { background: var(--yellow); border-color: var(--yellow); }
+      .proto-btn[data-proto="DNS"].active { background: var(--blue); border-color: var(--blue); }
+      .proto-btn[data-proto="ICMP"].active { background: var(--purple); border-color: var(--purple); }
+      .proto-btn[data-proto="SSH"].active { background: #ec4899; border-color: #ec4899; color: #fff; }
+      .proto-btn[data-proto="OTHER"].active { background: #4b5563; border-color: #4b5563; color: #fff; }
 
-      /* ช่องค้นหา IP */
       .ip-search {
         padding: 4px 10px;
         background: #030712;
@@ -206,14 +172,9 @@
         width: 160px;
         transition: border-color 0.15s;
       }
-      .ip-search:focus {
-        border-color: var(--cyan);
-      }
-      .ip-search::placeholder {
-        color: #4b5563;
-      }
+      .ip-search:focus { border-color: var(--cyan); }
+      .ip-search::placeholder { color: #4b5563; }
 
-      /* Dropdown เลือกจำนวนแถว */
       .row-select {
         padding: 4px 8px;
         background: #030712;
@@ -226,7 +187,6 @@
         outline: none;
       }
 
-      /* ปุ่มควบคุม toolbar (pause, clear, export) */
       .tool-btn {
         padding: 4px 10px;
         border-radius: 6px;
@@ -240,25 +200,11 @@
         transition: all 0.15s;
         white-space: nowrap;
       }
-      .tool-btn:hover {
-        border-color: #6b7280;
-        color: #f9fafb;
-      }
-      .tool-btn.paused {
-        background: var(--yellow);
-        color: #000;
-        border-color: var(--yellow);
-      }
-      .tool-btn.clear-btn:hover {
-        border-color: var(--red);
-        color: var(--red);
-      }
-      .tool-btn.export-btn:hover {
-        border-color: var(--green);
-        color: var(--green);
-      }
+      .tool-btn:hover { border-color: #6b7280; color: #f9fafb; }
+      .tool-btn.paused { background: var(--yellow); color: #000; border-color: var(--yellow); }
+      .tool-btn.clear-btn:hover { border-color: var(--red); color: var(--red); }
+      .tool-btn.export-btn:hover { border-color: var(--green); color: var(--green); }
 
-      /* ตัวนับ packet ที่กรองแล้ว */
       .log-count {
         margin-left: auto;
         font-size: 10px;
@@ -273,10 +219,7 @@
         margin-top: 10px;
         overflow-y: auto;
       }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
+      table { width: 100%; border-collapse: collapse; }
       th {
         text-align: left;
         padding: 12px;
@@ -287,49 +230,17 @@
         top: 0;
         background: #0d1117;
       }
-      td {
-        padding: 10px 12px;
-        font-size: 12px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.02);
-      }
-      tbody tr:hover {
-        background: rgba(255, 255, 255, 0.03);
-      }
+      td { padding: 10px 12px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.02); }
+      tbody tr:hover { background: rgba(255,255,255,0.03); }
 
-      .badge {
-        padding: 4px 8px;
-        border-radius: 4px;
-        font-size: 10px;
-        font-weight: bold;
-      }
-      .bg-https {
-        background: rgba(16, 185, 129, 0.1);
-        color: var(--green);
-      }
-      .bg-tcp {
-        background: rgba(6, 182, 212, 0.1);
-        color: var(--cyan);
-      }
-      .bg-udp {
-        background: rgba(245, 158, 11, 0.1);
-        color: var(--yellow);
-      }
-      .bg-dns {
-        background: rgba(59, 130, 246, 0.1);
-        color: var(--blue);
-      }
-      .bg-icmp {
-        background: rgba(139, 92, 246, 0.1);
-        color: var(--purple);
-      }
-      .bg-ssh {
-        background: rgba(236, 72, 153, 0.1);
-        color: #ec4899;
-      }
-      .bg-other {
-        background: rgba(75, 85, 99, 0.2);
-        color: #9ca3af;
-      }
+      .badge { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+      .bg-https { background: rgba(16,185,129,0.1); color: var(--green); }
+      .bg-tcp   { background: rgba(6,182,212,0.1);  color: var(--cyan); }
+      .bg-udp   { background: rgba(245,158,11,0.1); color: var(--yellow); }
+      .bg-dns   { background: rgba(59,130,246,0.1); color: var(--blue); }
+      .bg-icmp  { background: rgba(139,92,246,0.1); color: var(--purple); }
+      .bg-ssh   { background: rgba(236,72,153,0.1); color: #ec4899; }
+      .bg-other { background: rgba(75,85,99,0.2);   color: #9ca3af; }
 
       .btn {
         padding: 10px 20px;
@@ -340,34 +251,13 @@
         transition: 0.2s;
         font-family: "JetBrains Mono", monospace;
       }
-      .btn-start {
-        background: var(--green);
-        color: #000;
-      }
-      .btn-stop {
-        background: var(--red);
-        color: #fff;
-      }
-      .btn:disabled {
-        opacity: 0.1;
-        cursor: not-allowed;
-      }
+      .btn-start { background: var(--green); color: #000; }
+      .btn-stop  { background: var(--red);   color: #fff; }
+      .btn:disabled { opacity: 0.1; cursor: not-allowed; }
 
-      /* แถวว่าง */
-      .empty-row td {
-        text-align: center;
-        color: #374151;
-        padding: 30px;
-        font-size: 11px;
-      }
+      .empty-row td { text-align: center; color: #374151; padding: 30px; font-size: 11px; }
 
-      /* --- Sidebar & Tabs --- */
-      .sidebar-menu {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin-bottom: 20px;
-      }
+      .sidebar-menu { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
       .menu-btn {
         padding: 12px 20px;
         background: transparent;
@@ -383,52 +273,18 @@
         align-items: center;
         gap: 10px;
       }
-      .menu-btn:hover {
-        background: rgba(6, 182, 212, 0.1);
-        color: var(--cyan);
-      }
-      .menu-btn.active {
-        background: rgba(6, 182, 212, 0.2);
-        color: var(--cyan);
-        border-color: rgba(6, 182, 212, 0.5);
-      }
+      .menu-btn:hover { background: rgba(6,182,212,0.1); color: var(--cyan); }
+      .menu-btn.active { background: rgba(6,182,212,0.2); color: var(--cyan); border-color: rgba(6,182,212,0.5); }
 
-      /* สลับ View */
-      .view-section {
-        display: none;
-        flex-direction: column;
-        height: 100%;
-        overflow: hidden;
-      }
-      .view-section.active {
-        display: flex;
-      }
+      .view-section { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+      .view-section.active { display: flex; }
 
-      /* --- Crypto Lab UI --- */
-      .crypto-container {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        height: 100%;
-      }
-      .crypto-controls {
-        display: flex;
-        gap: 20px;
-        align-items: flex-end;
-      }
-      .input-group {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        flex: 1;
-      }
-      .input-group label {
-        font-size: 12px;
-        color: #9ca3af;
-        font-weight: bold;
-      }
-      .crypto-select,
-      .crypto-input {
+      /* Crypto Lab */
+      .crypto-container { display: flex; flex-direction: column; gap: 20px; height: 100%; }
+      .crypto-controls { display: flex; gap: 20px; align-items: flex-end; }
+      .input-group { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .input-group label { font-size: 12px; color: #9ca3af; font-weight: bold; }
+      .crypto-select, .crypto-input {
         padding: 12px;
         background: #030712;
         border: 1px solid #374151;
@@ -438,17 +294,8 @@
         outline: none;
         transition: 0.2s;
       }
-      .crypto-select:focus,
-      .crypto-input:focus {
-        border-color: var(--cyan);
-      }
-
-      .crypto-panels {
-        display: flex;
-        gap: 20px;
-        flex-grow: 1;
-        min-height: 0;
-      }
+      .crypto-select:focus, .crypto-input:focus { border-color: var(--cyan); }
+      .crypto-panels { display: flex; gap: 20px; flex-grow: 1; min-height: 0; }
       .panel {
         flex: 1;
         display: flex;
@@ -458,13 +305,7 @@
         border-radius: 12px;
         padding: 20px;
       }
-      .panel h3 {
-        margin: 0 0 15px 0;
-        color: #f9fafb;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
+      .panel h3 { margin: 0 0 15px 0; color: #f9fafb; display: flex; justify-content: space-between; align-items: center; }
       .crypto-textarea {
         flex-grow: 1;
         background: #030712;
@@ -478,14 +319,8 @@
         outline: none;
         margin-bottom: 15px;
       }
-      .crypto-textarea:focus {
-        border-color: var(--cyan);
-      }
-      .crypto-actions {
-        display: flex;
-        justify-content: center;
-        gap: 15px;
-      }
+      .crypto-textarea:focus { border-color: var(--cyan); }
+      .crypto-actions { display: flex; justify-content: center; gap: 15px; }
       .crypto-btn {
         padding: 12px 25px;
         border: none;
@@ -498,25 +333,10 @@
         align-items: center;
         gap: 8px;
       }
-      .crypto-btn:hover {
-        opacity: 0.9;
-        transform: translateY(-1px);
-      }
-      .btn-encrypt {
-        background: var(--cyan);
-        color: #000;
-      }
-      .btn-decrypt {
-        background: var(--purple);
-        color: #fff;
-      }
-      .btn-copy {
-        background: #374151;
-        color: #f9fafb;
-        padding: 6px 12px;
-        font-size: 12px;
-      }
-
+      .crypto-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+      .btn-encrypt { background: var(--cyan); color: #000; }
+      .btn-decrypt { background: var(--purple); color: #fff; }
+      .btn-copy { background: #374151; color: #f9fafb; padding: 6px 12px; font-size: 12px; }
       .crypto-result {
         flex-grow: 1;
         background: #030712;
@@ -530,16 +350,40 @@
         word-break: break-all;
         white-space: pre-wrap;
       }
-      .crypto-result:empty::before {
-        content: "Output will appear here...";
-        color: #4b5563;
+      .crypto-result:empty::before { content: "Output will appear here..."; color: #4b5563; }
+
+      /* Modal */
+      .modal-overlay {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,0.7);
+        z-index: 1000;
+        display: flex; align-items: center; justify-content: center;
       }
+      .modal-box {
+        background: var(--sidebar);
+        padding: 30px;
+        border-radius: 16px;
+        border: 1px solid #374151;
+        width: 360px;
+      }
+      .modal-box h3 { margin: 0 0 20px; color: var(--cyan); }
+      .modal-box input, .modal-box select {
+        width: 100%; padding: 10px; margin-bottom: 12px;
+        background: #030712; border: 1px solid #374151;
+        color: #f9fafb; border-radius: 8px;
+        font-family: "JetBrains Mono", monospace;
+        outline: none; box-sizing: border-box;
+      }
+      .modal-actions { display: flex; gap: 10px; margin-top: 5px; }
+      .modal-actions button { flex: 1; }
     </style>
   </head>
   <body>
+
+    <!-- ==================== LOGIN ==================== -->
     <div id="loginOverlay">
       <div class="login-box">
-        <h1 style="color: var(--cyan)">SEC.IasdO</h1>
+        <h1 style="color: var(--cyan)">SEC.IO</h1>
         <p style="font-size: 12px; color: #6b7280">AUTHENTICATION REQUIRED</p>
         <input type="text" id="user" placeholder="Username (admin / user1)" />
         <input type="password" id="pass" placeholder="Password" />
@@ -547,371 +391,277 @@
       </div>
     </div>
 
-    <nav>
-      <div
-        style="
-          color: var(--cyan);
-          font-size: 32px;
-          font-weight: bold;
-          margin-bottom: 10px;
-        "
-      >
-        SEC.IO
-      </div>
-      <div
-        id="roleDisplay"
-        style="color: var(--green); font-size: 12px; margin-bottom: 30px"
-      >
-        GUEST
-      </div>
-
-      <div class="sidebar-menu">
-        <button class="menu-btn active" onclick="switchView('dashboard')">
-          📊 DASHBOARD
-        </button>
-        <button class="menu-btn" onclick="switchView('crypto')">
-          🔐 CRYPTO LAB
-        </button>
-      </div>
-
-      <div
-        style="
-          margin-top: auto;
-          background: #1f2937;
-          padding: 15px;
-          border-radius: 12px;
-        "
-      >
-        <small style="color: #6b7280">IDENTIFIED IP:</small>
-        <div id="myIpDisplay" style="color: var(--cyan); font-weight: bold">
-          0.0.0.0
+    <!-- ==================== ADD USER MODAL ==================== -->
+    <div id="addUserModal" class="modal-overlay" style="display:none;">
+      <div class="modal-box">
+        <h3>➕ ADD NEW USER</h3>
+        <input type="text" id="newUsername" placeholder="Username" />
+        <input type="password" id="newPassword" placeholder="Password" />
+        <select id="newRole">
+          <option value="user">USER</option>
+          <option value="admin">ADMIN</option>
+        </select>
+        <div id="addUserError" style="color:var(--red);font-size:11px;margin-bottom:8px;display:none;"></div>
+        <div class="modal-actions">
+          <button class="btn btn-start" onclick="submitAddUser()">✅ CONFIRM</button>
+          <button class="btn btn-stop" onclick="closeAddUserModal()">✖ CANCEL</button>
         </div>
       </div>
-      <button
-        onclick="location.reload()"
-        style="
-          margin-top: 20px;
-          background: none;
-          border: 1px solid var(--red);
-          color: var(--red);
-          padding: 10px;
-          border-radius: 8px;
-          cursor: pointer;
-          font-family: &quot;JetBrains Mono&quot;, monospace;
-        "
-      >
+    </div>
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <nav>
+      <div style="color: var(--cyan); font-size: 32px; font-weight: bold; margin-bottom: 10px;">SEC.IO</div>
+      <div id="roleDisplay" style="color: var(--green); font-size: 12px; margin-bottom: 30px;">GUEST</div>
+
+      <div class="sidebar-menu">
+        <button class="menu-btn active" onclick="switchView('dashboard', this)">📊 DASHBOARD</button>
+        <button class="menu-btn" onclick="switchView('crypto', this)">🔐 CRYPTO LAB</button>
+        <button id="adminMenu" class="menu-btn" style="display:none" onclick="switchView('admin', this)">👑 จัดการบัญชี</button>
+      </div>
+
+      <div style="margin-top: auto; background: #1f2937; padding: 15px; border-radius: 12px;">
+        <small style="color: #6b7280">IDENTIFIED IP:</small>
+        <div id="myIpDisplay" style="color: var(--cyan); font-weight: bold;">0.0.0.0</div>
+      </div>
+      <button onclick="location.reload()"
+        style="margin-top:20px;background:none;border:1px solid var(--red);color:var(--red);padding:10px;border-radius:8px;cursor:pointer;font-family:'JetBrains Mono',monospace;">
         DISCONNECT
       </button>
     </nav>
 
+    <!-- ==================== MAIN ==================== -->
     <main>
-      <!-- ================= DASHBOARD VIEW ================= -->
+
+      <!-- ===== DASHBOARD VIEW ===== -->
       <div id="view-dashboard" class="view-section active">
         <div class="header-stats">
-          <div class="stat-mini">
-            <small>THROUGHPUT</small>
-            <div id="pps">0 PPS</div>
-          </div>
-          <div class="stat-mini">
-            <small>PAYLOAD SIZE</small>
-            <div id="totalData">0.000 MB</div>
-          </div>
-          <div class="stat-mini">
-            <small>STATUS</small>
-            <div id="modeText" style="color: var(--red)">OFFLINE</div>
-          </div>
+          <div class="stat-mini"><small>THROUGHPUT</small><div id="pps">0 PPS</div></div>
+          <div class="stat-mini"><small>PAYLOAD SIZE</small><div id="totalData">0.000 MB</div></div>
+          <div class="stat-mini"><small>STATUS</small><div id="modeText" style="color:var(--red)">OFFLINE</div></div>
         </div>
 
         <div class="charts-container">
-          <div class="card">
-            <h3>NETWORK INTENSITY</h3>
-            <div style="height: 150px"><canvas id="barChart"></canvas></div>
-          </div>
-          <div class="card">
-            <h3>PROTOCOLS</h3>
-            <div style="height: 150px"><canvas id="pieChart"></canvas></div>
-          </div>
+          <div class="card"><h3>NETWORK INTENSITY</h3><div style="height:150px"><canvas id="barChart"></canvas></div></div>
+          <div class="card"><h3>PROTOCOLS</h3><div style="height:150px"><canvas id="pieChart"></canvas></div></div>
         </div>
 
         <div class="card log-section">
-          <!-- หัวส่วน: ชื่อ + ปุ่ม START/STOP -->
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-            "
-          >
-            <h3 style="margin: 0">📜 INSPECTION LOG</h3>
-            <div style="display: flex; gap: 10px">
-              <button
-                id="startBtn"
-                class="btn btn-start"
-                onclick="toggleEngine(true)"
-              >
-                START
-              </button>
-              <button
-                id="stopBtn"
-                class="btn btn-stop"
-                onclick="toggleEngine(false)"
-                disabled
-              >
-                STOP
-              </button>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0">📜 INSPECTION LOG</h3>
+            <div style="display:flex;gap:10px;">
+              <button id="startBtn" class="btn btn-start" onclick="toggleEngine(true)">START</button>
+              <button id="stopBtn" class="btn btn-stop"  onclick="toggleEngine(false)" disabled>STOP</button>
             </div>
           </div>
 
-          <!-- Toolbar: filter protocol, ค้นหา IP, ตั้งค่าจำนวนแถว, ปุ่มควบคุม -->
           <div class="log-toolbar">
-            <!-- ปุ่ม filter protocol — กดเพื่อดูเฉพาะ protocol ที่เลือก -->
-            <button
-              class="proto-btn active"
-              data-proto="ALL"
-              onclick="setProtoFilter('ALL')"
-            >
-              ALL
-            </button>
-            <button
-              class="proto-btn"
-              data-proto="HTTPS"
-              onclick="setProtoFilter('HTTPS')"
-            >
-              HTTPS
-            </button>
-            <button
-              class="proto-btn"
-              data-proto="TCP"
-              onclick="setProtoFilter('TCP')"
-            >
-              TCP
-            </button>
-            <button
-              class="proto-btn"
-              data-proto="UDP"
-              onclick="setProtoFilter('UDP')"
-            >
-              UDP
-            </button>
-            <button
-              class="proto-btn"
-              data-proto="DNS"
-              onclick="setProtoFilter('DNS')"
-            >
-              DNS
-            </button>
-            <button
-              class="proto-btn"
-              data-proto="ICMP"
-              onclick="setProtoFilter('ICMP')"
-            >
-              ICMP
-            </button>
-            <button
-              class="proto-btn"
-              data-proto="SSH"
-              onclick="setProtoFilter('SSH')"
-            >
-              SSH
-            </button>
-            <button
-              class="proto-btn"
-              data-proto="OTHER"
-              onclick="setProtoFilter('OTHER')"
-            >
-              OTHER
-            </button>
-
-            <!-- ช่องค้นหา IP address (src หรือ dst) -->
-            <input
-              class="ip-search"
-              id="ipSearch"
-              type="text"
-              placeholder="🔍 Search IP..."
-              oninput="renderTable()"
-            />
-
-            <!-- Dropdown เลือกจำนวนแถวที่แสดง -->
+            <button class="proto-btn active" data-proto="ALL"   onclick="setProtoFilter('ALL')">ALL</button>
+            <button class="proto-btn" data-proto="HTTPS" onclick="setProtoFilter('HTTPS')">HTTPS</button>
+            <button class="proto-btn" data-proto="TCP"   onclick="setProtoFilter('TCP')">TCP</button>
+            <button class="proto-btn" data-proto="UDP"   onclick="setProtoFilter('UDP')">UDP</button>
+            <button class="proto-btn" data-proto="DNS"   onclick="setProtoFilter('DNS')">DNS</button>
+            <button class="proto-btn" data-proto="ICMP"  onclick="setProtoFilter('ICMP')">ICMP</button>
+            <button class="proto-btn" data-proto="SSH"   onclick="setProtoFilter('SSH')">SSH</button>
+            <button class="proto-btn" data-proto="OTHER" onclick="setProtoFilter('OTHER')">OTHER</button>
+            <input class="ip-search" id="ipSearch" type="text" placeholder="🔍 Search IP..." oninput="renderTable()" />
             <select class="row-select" id="rowLimit" onchange="renderTable()">
               <option value="5">5 rows</option>
               <option value="10">10 rows</option>
               <option value="20" selected>20 rows</option>
               <option value="50">50 rows</option>
             </select>
-
-            <!-- ปุ่ม Pause: หยุดอัปเดตตารางโดยไม่หยุด engine -->
-            <button class="tool-btn" id="pauseBtn" onclick="togglePause()">
-              ⏸ PAUSE
-            </button>
-            <!-- ปุ่ม Clear: ล้าง log ทั้งหมดในตาราง -->
-            <button class="tool-btn clear-btn" onclick="clearLog()">
-              🗑 CLEAR
-            </button>
-            <!-- ปุ่ม Export: ดาวน์โหลด log ที่มองเห็นอยู่เป็นไฟล์ CSV -->
-            <button class="tool-btn export-btn" onclick="exportCSV()">
-              📥 CSV
-            </button>
-
-            <!-- แสดงจำนวน packet ที่กรองแล้ว vs ทั้งหมด -->
+            <button class="tool-btn" id="pauseBtn" onclick="togglePause()">⏸ PAUSE</button>
+            <button class="tool-btn clear-btn"  onclick="clearLog()">🗑 CLEAR</button>
+            <button class="tool-btn export-btn" onclick="exportCSV()">📥 CSV</button>
             <span class="log-count" id="logCount">0 / 0 packets</span>
           </div>
 
-          <!-- ตารางแสดง log -->
           <div class="table-wrapper">
             <table id="pktTable">
               <thead>
-                <tr>
-                  <th>#</th>
-                  <th>TIME</th>
-                  <th>SRC</th>
-                  <th>DST</th>
-                  <th>PROTO</th>
-                  <th>ENCRYPTION</th>
-                  <th>SIZE</th>
-                </tr>
+                <tr><th>#</th><th>TIME</th><th>SRC</th><th>DST</th><th>PROTO</th><th>ENCRYPTION</th><th>SIZE</th></tr>
               </thead>
               <tbody id="pktBody">
-                <tr class="empty-row">
-                  <td colspan="7">— Waiting for packets —</td>
-                </tr>
+                <tr class="empty-row"><td colspan="7">— Waiting for packets —</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
-      <!-- End Dashboard View -->
 
-      <!-- ================= CRYPTO LAB VIEW ================= -->
+      <!-- ===== ADMIN VIEW ===== -->
+      <div id="view-admin" class="view-section">
+        <div class="card" style="display:flex;flex-direction:column;height:100%;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0">👑 ACCOUNT MANAGEMENT</h3>
+            <button class="btn btn-start" onclick="openAddUserModal()">➕ ADD USER</button>
+          </div>
+          <input type="text" id="searchUser" placeholder="🔍 Search username..."
+            style="width:100%;padding:8px;margin-bottom:10px;border-radius:6px;border:1px solid #374151;background:#030712;color:white;font-family:'JetBrains Mono',monospace;outline:none;box-sizing:border-box;"
+            onkeyup="filterUsers()" />
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>#</th><th>USERNAME</th><th>ROLE</th><th>ACTION</th></tr>
+              </thead>
+              <tbody id="userTable">
+                <tr><td colspan="4" style="text-align:center;opacity:0.7">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CRYPTO LAB VIEW ===== -->
       <div id="view-crypto" class="view-section">
-        <div class="card" style="margin-bottom: 20px">
-          <div class="crypto-controls">
-            <div class="input-group" style="flex: 0.5">
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;">
+            <div class="input-group">
               <label>ALGORITHM</label>
-              <select id="cryptoAlgo" class="crypto-select">
-                <option value="AES">AES (Advanced Encryption Standard)</option>
-                <option value="DES">DES (Data Encryption Standard)</option>
-                <option value="TripleDES">Triple DES</option>
-                <option value="RC4">RC4 (Rivest Cipher 4)</option>
-                <option value="Rabbit">Rabbit (Stream Cipher)</option>
+              <select id="cryptoAlgo" class="crypto-select" onchange="updateKeyOptions()">
+                <option value="AES">AES (Advanced)</option>
+                <option value="DES">DES (Standard)</option>
               </select>
             </div>
             <div class="input-group">
-              <label>SECRET KEY (Password)</label>
-              <input
-                type="text"
-                id="cryptoKey"
-                class="crypto-input"
-                placeholder="Enter a strong secret key..."
-                value="MySecretKey123!"
-              />
+              <label>CIPHER MODE</label>
+              <select id="aesMode" class="crypto-select">
+                <option value="CBC">CBC (Cipher Block Chaining)</option>
+                <option value="ECB">ECB (Electronic Codebook)</option>
+                <option value="CTR">CTR (Counter)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>PADDING</label>
+              <select id="aesPadding" class="crypto-select">
+                <option value="Pkcs7">PKCS5/PKCS7</option>
+                <option value="NoPadding">NoPadding</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>KEY SIZE (BITS)</label>
+              <select id="aesKeySize" class="crypto-select">
+                <option value="256">256-bit</option>
+                <option value="192">192-bit</option>
+                <option value="128">128-bit</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>OUTPUT FORMAT</label>
+              <select id="outputFormat" class="crypto-select">
+                <option value="Base64">Base64</option>
+                <option value="Hex">Hex</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px;">
+            <div class="input-group">
+              <label>SECRET KEY</label>
+              <input type="text" id="cryptoKey" class="crypto-input" placeholder="Enter key..." value="MySecretKey123!" />
+            </div>
+            <div class="input-group">
+              <label>IV (INITIALIZATION VECTOR)</label>
+              <input type="text" id="cryptoIV" class="crypto-input" placeholder="Enter IV (8 chars for DES, 16 for AES)" />
             </div>
           </div>
         </div>
 
-        <div class="crypto-panels">
-          <!-- Input Panel -->
-          <div class="panel">
-            <h3>INPUT / PLAINTEXT</h3>
-            <textarea
-              id="cryptoInput"
-              class="crypto-textarea"
-              placeholder="Type your secret message here..."
-            ></textarea>
-            <div class="crypto-actions">
-              <button
-                class="crypto-btn btn-encrypt"
-                onclick="processCrypto('encrypt')"
-              >
-                🔒 ENCRYPT
-              </button>
-              <button
-                class="crypto-btn btn-decrypt"
-                onclick="processCrypto('decrypt')"
-              >
-                🔓 DECRYPT
-              </button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-grow:1;">
+          <div class="panel card">
+            <h3 style="margin-top:0;font-size:14px;color:#64748b;">INPUT / PLAINTEXT</h3>
+            <textarea id="cryptoInput" class="crypto-textarea" style="width:100%;min-height:150px;padding:10px;border-radius:8px;border:1px solid #374151;background:#030712;color:#f9fafb;" placeholder="Type your message here..."></textarea>
+            <div class="crypto-actions" style="display:flex;gap:10px;margin-top:15px;">
+              <button class="crypto-btn btn-encrypt" style="flex:1;padding:10px;background:#1e293b;color:white;border:1px solid var(--cyan);border-radius:8px;cursor:pointer;" onclick="processAES('encrypt')">🔒 ENCRYPT</button>
+              <button class="crypto-btn btn-decrypt" style="flex:1;padding:10px;background:rgb(101,55,55);border:1px solid var(--purple);border-radius:8px;cursor:pointer;color:white;" onclick="processAES('decrypt')">🔓 DECRYPT</button>
             </div>
           </div>
-
-          <!-- Output Panel -->
-          <div class="panel">
-            <h3>
-              OUTPUT / RESULT
-              <button class="crypto-btn btn-copy" onclick="copyCryptoResult()">
-                📋 COPY
-              </button>
+          <div class="panel card">
+            <h3 style="margin-top:0;font-size:14px;color:#64748b;display:flex;justify-content:space-between;align-items:center;">
+              RESULT / OUTPUT
+              <button class="crypto-btn btn-copy" style="padding:4px 12px;font-size:11px;background:#002d5a;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer;color:white;" onclick="copyCryptoResult()">📋 COPY</button>
             </h3>
-            <div id="cryptoOutput" class="crypto-result"></div>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                margin-top: 15px;
-                font-size: 11px;
-                color: #6b7280;
-              "
-            >
+            <div id="cryptoOutput" class="crypto-result" style="word-break:break-all;min-height:120px;border:1px solid #374151;padding:15px;background:#030712;border-radius:8px;font-family:monospace;margin-bottom:10px;color:var(--green);"></div>
+            <div id="plainTextContainer" style="display:none;border-top:2px dashed #374151;padding-top:15px;margin-top:15px;">
+              <label style="font-size:11px;font-weight:bold;color:var(--blue);text-transform:uppercase;">Decoded Plain Text:</label>
+              <div id="plainTextOutput" style="margin-top:5px;font-size:14px;color:#f9fafb;white-space:pre-wrap;font-family:sans-serif;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:15px;font-size:11px;color:#6b7280;font-weight:bold;">
               <span id="cryptoStatus">Ready</span>
               <span id="cryptoTime">0 ms</span>
             </div>
           </div>
         </div>
       </div>
-      <!-- End Crypto View -->
+
     </main>
 
+    <!-- ==================== SCRIPTS ==================== -->
     <script>
-      let socket,
-        barChart,
-        pieChart,
-        pCount = 0,
-        totalBytes = 0;
-      let pStats = {
-        "HTTPS/HTTP": 0,
-        TCP: 0,
-        UDP: 0,
-        DNS: 0,
-        ICMP: 0,
-        OTHER: 0,
-      };
+      // ====================================================
+      // ✅ CONFIG — แก้ IP เดียวที่นี่ที่เดียว
+      // ====================================================
+      const SERVER_URL = "http://172.20.10.2:5000";
 
-      // --- ระบบ Buffer + Filter ---
-      let logBuffer = []; // เก็บ packet ทั้งหมดที่รับมา (สูงสุด 500 รายการ)
-      const MAX_BUFFER = 500; // จำนวนสูงสุดที่เก็บในหน่วยความจำ
-      let activeProto = "ALL"; // protocol ที่กำลัง filter อยู่
-      let isPaused = false; // สถานะ pause (หยุดอัปเดตตาราง)
-      let packetSeq = 0; // ลำดับ packet สำหรับแสดงคอลัมน์ #
+      // ====================================================
+      // GLOBAL STATE
+      // ====================================================
+      let socket;
+      let barChart, pieChart;
+      let pCount = 0, totalBytes = 0, packetSeq = 0;
+      let pStats = { HTTPS: 0, TCP: 0, UDP: 0, DNS: 0, ICMP: 0, OTHER: 0 };
+      let logBuffer = [];
+      const MAX_BUFFER = 500;
+      let activeProto = "ALL";
+      let isPaused = false;
 
-      // --- ฟังก์ชัน Login ---
+      // ====================================================
+      // LOGIN
+      // ====================================================
       async function login() {
-        const user = document.getElementById("user").value;
-        const pass = document.getElementById("pass").value;
+        const user = document.getElementById("user").value.trim();
+        const pass = document.getElementById("pass").value.trim();
+        if (!user || !pass) { alert("กรุณากรอก Username และ Password"); return; }
+
         try {
-          const res = await fetch("http://172.20.10.6:5000/login", {
+          const res = await fetch(`${SERVER_URL}/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username: user, password: pass }),
           });
+
+          if (!res.ok) throw new Error("Server error: " + res.status);
           const data = await res.json();
-          if (data.success) {
-            document.getElementById("loginOverlay").style.display = "none";
-            document.getElementById("roleDisplay").innerText =
-              `[ ${data.role.toUpperCase()} ]`;
-            document.getElementById("myIpDisplay").innerText = data.detectedIp;
-            socket = io("http://172.20.10.6:5000", {
-              query: { role: data.role, myIp: data.detectedIp },
-            });
-            socket.on("packet-stream", (pkt) => updateUI(pkt));
-            initCharts();
-          } else {
-            alert("Login Failed!");
+          if (!data.success) { alert("❌ Login Failed!"); return; }
+
+          document.getElementById("loginOverlay").style.display = "none";
+          document.getElementById("roleDisplay").innerText = `[ ${data.role.toUpperCase()} ]`;
+          document.getElementById("myIpDisplay").innerText = data.detectedIp || "Unknown";
+          window.currentRole = data.role;
+
+          if (data.role === "admin") {
+            const adminMenu = document.getElementById("adminMenu");
+            if (adminMenu) adminMenu.style.display = "flex";
           }
+
+          // Connect Socket
+          socket = io(SERVER_URL, {
+            query: { role: data.role, myIp: data.detectedIp },
+          });
+          socket.on("connect",    () => console.log("🟢 Connected"));
+          socket.on("disconnect", () => console.log("🔴 Disconnected"));
+          socket.on("packet-stream", (pkt) => updateUI(pkt));
+
+          initCharts();
         } catch (e) {
-          alert("Server Connection Error!");
+          console.error("Login error:", e);
+          alert("⚠️ Server Connection Error!\n" + e.message);
         }
       }
 
-      // --- ฟังก์ชัน Start / Stop engine ---
+      // ====================================================
+      // ENGINE CONTROL
+      // ====================================================
       function toggleEngine(start) {
         socket.emit("control-engine", start ? "start" : "stop");
         document.getElementById("startBtn").disabled = start;
@@ -921,229 +671,169 @@
         mode.style.color = start ? "var(--green)" : "var(--red)";
       }
 
-      // --- ฟังก์ชันรับ packet ใหม่และอัปเดต UI ---
+      // ====================================================
+      // PACKET UI UPDATE
+      // ====================================================
       function updateUI(pkt) {
         pCount++;
         totalBytes += pkt.rawSize;
         packetSeq++;
-        document.getElementById("totalData").innerText =
-          (totalBytes / (1024 * 1024)).toFixed(3) + " MB";
+        document.getElementById("totalData").innerText = (totalBytes / (1024 * 1024)).toFixed(3) + " MB";
 
-        // อัปเดตกราฟ intensity
-        barChart.data.datasets[0].data.push(pkt.size);
-        if (barChart.data.datasets[0].data.length > 20)
-          barChart.data.datasets[0].data.shift();
+        // Bar Chart (line)
+        barChart.data.datasets.forEach((ds) => {
+          ds.data.push(ds.label === pkt.protocol ? pkt.size : 0);
+          if (ds.data.length > 20) ds.data.shift();
+        });
         barChart.update("none");
 
-        // อัปเดต pie chart protocol
-        pStats[pkt.protocol]++;
-        pieChart.data.datasets[0].data = Object.values(pStats);
+        // Pie Chart
+        if (pStats.hasOwnProperty(pkt.protocol)) pStats[pkt.protocol]++;
+        else pStats["OTHER"]++;
+
+        const total = Object.values(pStats).reduce((a, b) => a + b, 0);
+        pieChart.data.datasets[0].data = Object.values(pStats).map((v) =>
+          total === 0 ? 0 : parseFloat(((v / total) * 100).toFixed(2))
+        );
         pieChart.update("none");
 
-        // เก็บ packet ลง buffer พร้อมเลขลำดับ
+        // Buffer
         logBuffer.unshift({ ...pkt, seq: packetSeq });
-
-        // ถ้า buffer เต็มให้ตัดท้ายออก
         if (logBuffer.length > MAX_BUFFER) logBuffer.pop();
-
-        // อัปเดตตารางถ้าไม่ได้ pause
         if (!isPaused) renderTable();
       }
 
-      // --- ฟังก์ชัน Render ตาราง (ใช้ทั้งตอนมี packet ใหม่ และตอน filter เปลี่ยน) ---
+      // ====================================================
+      // TABLE RENDER
+      // ====================================================
       function renderTable() {
-        const ipQuery = document
-          .getElementById("ipSearch")
-          .value.trim()
-          .toLowerCase();
-        const limit = parseInt(document.getElementById("rowLimit").value);
-        const tbody = document.getElementById("pktBody");
+        const ipQuery = document.getElementById("ipSearch").value.trim().toLowerCase();
+        const limit   = parseInt(document.getElementById("rowLimit").value);
+        const tbody   = document.getElementById("pktBody");
 
-        // กรอง buffer ตาม protocol และ IP ที่ค้นหา
         const filtered = logBuffer.filter((pkt) => {
-          const protoMatch =
-            activeProto === "ALL" || pkt.protocol === activeProto;
-          const ipMatch =
-            !ipQuery ||
-            pkt.src.toLowerCase().includes(ipQuery) ||
-            pkt.dst.toLowerCase().includes(ipQuery);
+          const protoMatch = activeProto === "ALL" || pkt.protocol === activeProto;
+          const ipMatch    = !ipQuery || pkt.src.toLowerCase().includes(ipQuery) || pkt.dst.toLowerCase().includes(ipQuery);
           return protoMatch && ipMatch;
         });
 
-        // อัปเดตตัวนับ: แสดง/ทั้งหมด
-        document.getElementById("logCount").innerText =
-          `${Math.min(filtered.length, limit)} / ${logBuffer.length} packets`;
+        document.getElementById("logCount").innerText = `${Math.min(filtered.length, limit)} / ${logBuffer.length} packets`;
 
-        // ถ้าไม่มีข้อมูลหลังกรอง
         if (filtered.length === 0) {
-          tbody.innerHTML =
-            '<tr class="empty-row"><td colspan="7">— No matching packets —</td></tr>';
+          tbody.innerHTML = '<tr class="empty-row"><td colspan="7">— No matching packets —</td></tr>';
           return;
         }
 
-        // สร้าง HTML สำหรับแถวที่จะแสดง (ตามจำนวนที่เลือก)
-        const rows = filtered
-          .slice(0, limit)
-          .map((pkt) => {
-            const badgeClass = `bg-${pkt.protocol.toLowerCase().split("/")[0]}`;
-
-            // ตรวจสอบฟิลด์สถานะการเข้ารหัสที่ส่งมาจาก Server แล้วใส่ไอคอน
-            let encBadge = `<span style="color:#6b7280; font-size:11px;">🔓 ไม่เข้ารหัส</span>`;
-            if (pkt.encryption && pkt.encryption !== "None") {
-              encBadge = `<span style="color:var(--green); font-size:11px; font-weight:bold;">🔒 ${pkt.encryption}</span>`;
-            }
-
-            return `<tr>
-                    <td style="color:#4b5563">${pkt.seq}</td>
-                    <td>${pkt.time}</td>
-                    <td>${pkt.src}</td>
-                    <td>${pkt.dst}</td>
-                    <td><span class="badge ${badgeClass}">${pkt.protocol}</span></td>
-                    <td>${encBadge}</td>
-                    <td style="color:var(--cyan)">${pkt.size} KB</td>
-                </tr>`;
-          })
-          .join("");
-
-        tbody.innerHTML = rows;
+        tbody.innerHTML = filtered.slice(0, limit).map((pkt) => {
+          const badgeClass = `bg-${pkt.protocol.toLowerCase().split("/")[0]}`;
+          let encBadge = `<span style="color:#6b7280;font-size:11px;">🔓 ไม่เข้ารหัส</span>`;
+          if (pkt.encryption && pkt.encryption !== "None") {
+            encBadge = `<span style="color:var(--green);font-size:11px;font-weight:bold;">🔒 ${pkt.encryption}</span>`;
+          }
+          return `<tr>
+            <td style="color:#4b5563">${pkt.seq}</td>
+            <td>${pkt.time}</td>
+            <td>${pkt.src}</td>
+            <td>${pkt.dst}</td>
+            <td><span class="badge ${badgeClass}">${pkt.protocol}</span></td>
+            <td>${encBadge}</td>
+            <td style="color:var(--cyan)">${pkt.size} KB</td>
+          </tr>`;
+        }).join("");
       }
 
-      // --- ฟังก์ชันตั้งค่า filter protocol ---
-      // เมื่อกดปุ่ม protocol จะ highlight ปุ่มนั้นและกรองตารางใหม่
       function setProtoFilter(proto) {
         activeProto = proto;
-        // อัปเดต active class ของปุ่มทั้งหมด
         document.querySelectorAll(".proto-btn").forEach((btn) => {
           btn.classList.toggle("active", btn.dataset.proto === proto);
         });
         renderTable();
       }
 
-      // --- ฟังก์ชัน Pause / Resume ---
-      // หยุดอัปเดตตารางโดยไม่หยุด engine ที่กำลัง capture
       function togglePause() {
         isPaused = !isPaused;
         const btn = document.getElementById("pauseBtn");
-        if (isPaused) {
-          btn.textContent = "▶ RESUME";
-          btn.classList.add("paused");
-        } else {
-          btn.textContent = "⏸ PAUSE";
-          btn.classList.remove("paused");
-          renderTable(); // render ทันทีเมื่อ resume
-        }
+        btn.textContent = isPaused ? "▶ RESUME" : "⏸ PAUSE";
+        btn.classList.toggle("paused", isPaused);
+        if (!isPaused) renderTable();
       }
 
-      // --- ฟังก์ชัน Clear Log ---
-      // ล้าง buffer และตารางทั้งหมด โดยไม่หยุด engine
       function clearLog() {
         logBuffer = [];
         packetSeq = 0;
-        document.getElementById("pktBody").innerHTML =
-          '<tr class="empty-row"><td colspan="7">— Log cleared —</td></tr>';
+        document.getElementById("pktBody").innerHTML = '<tr class="empty-row"><td colspan="7">— Log cleared —</td></tr>';
         document.getElementById("logCount").innerText = "0 / 0 packets";
       }
 
-      // --- ฟังก์ชัน Export CSV ---
-      // ดาวน์โหลด log ที่กำลังแสดงอยู่เป็นไฟล์ .csv
       function exportCSV() {
-        const ipQuery = document
-          .getElementById("ipSearch")
-          .value.trim()
-          .toLowerCase();
-        const limit = parseInt(document.getElementById("rowLimit").value);
+        const ipQuery = document.getElementById("ipSearch").value.trim().toLowerCase();
+        const limit   = parseInt(document.getElementById("rowLimit").value);
+        const filtered = logBuffer.filter((pkt) => {
+          const protoMatch = activeProto === "ALL" || pkt.protocol === activeProto;
+          const ipMatch    = !ipQuery || pkt.src.toLowerCase().includes(ipQuery) || pkt.dst.toLowerCase().includes(ipQuery);
+          return protoMatch && ipMatch;
+        }).slice(0, limit);
 
-        // กรองข้อมูลเหมือนกับที่แสดงในตาราง
-        const filtered = logBuffer
-          .filter((pkt) => {
-            const protoMatch =
-              activeProto === "ALL" || pkt.protocol === activeProto;
-            const ipMatch =
-              !ipQuery ||
-              pkt.src.toLowerCase().includes(ipQuery) ||
-              pkt.dst.toLowerCase().includes(ipQuery);
-            return protoMatch && ipMatch;
-          })
-          .slice(0, limit);
+        if (filtered.length === 0) { alert("ไม่มีข้อมูลสำหรับ export"); return; }
 
-        if (filtered.length === 0) {
-          alert("ไม่มีข้อมูลสำหรับ export");
-          return;
-        }
-
-        // สร้างเนื้อหา CSV
         const header = "#,TIME,SRC,DST,PROTOCOL,ENCRYPTION,SIZE(KB)";
-        const rows = filtered.map(
-          (p) =>
-            `${p.seq},${p.time},${p.src},${p.dst},${p.protocol},${p.encryption || "None"},${p.size}`,
-        );
-        const csv = [header, ...rows].join("\n");
-
-        // สร้างลิงก์ดาวน์โหลดและคลิกอัตโนมัติ
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `secio_log_${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}.csv`;
+        const rows   = filtered.map((p) => `${p.seq},${p.time},${p.src},${p.dst},${p.protocol},${p.encryption || "None"},${p.size}`);
+        const csv    = [header, ...rows].join("\n");
+        const blob   = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url    = URL.createObjectURL(blob);
+        const a      = document.createElement("a");
+        a.href     = url;
+        a.download = `secio_log_${new Date().toISOString().slice(0,19).replace(/:/g, "-")}.csv`;
         a.click();
         URL.revokeObjectURL(url);
       }
 
-      // --- ฟังก์ชัน Init Charts ---
+      // ====================================================
+      // CHARTS
+      // ====================================================
       function initCharts() {
+        const protocols = Object.keys(pStats);
+        const colors    = ["#10b981","#06b6d4","#f59e0b","#3b82f6","#8b5cf6","#4b5563"];
+
         barChart = new Chart(document.getElementById("barChart"), {
           type: "line",
           data: {
             labels: Array(20).fill(""),
-            datasets: [
-              {
-                data: [],
-                borderColor: "#06b6d4",
-                tension: 0.4,
-                fill: true,
-                backgroundColor: "rgba(6, 182, 212, 0.1)",
-                pointRadius: 0,
-              },
-            ],
+            datasets: protocols.map((proto, i) => ({
+              label: proto,
+              data: [],
+              borderColor: colors[i % colors.length],
+              backgroundColor: colors[i % colors.length] + "33",
+              tension: 0.4,
+              fill: true,
+              pointRadius: 0,
+            })),
           },
           options: {
             animation: false,
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            plugins: { legend: { display: true, position: "right", labels: { color: "#9ca3af" } } },
             scales: { x: { display: false }, y: { display: false } },
           },
         });
+
         pieChart = new Chart(document.getElementById("pieChart"), {
           type: "doughnut",
           data: {
-            labels: Object.keys(pStats),
-            datasets: [
-              {
-                data: Object.values(pStats),
-                backgroundColor: [
-                  "#10b981",
-                  "#06b6d4",
-                  "#f59e0b",
-                  "#3b82f6",
-                  "#8b5cf6",
-                  "#4b5563",
-                ],
-                borderWidth: 0,
-              },
-            ],
+            labels: protocols,
+            datasets: [{ data: Object.values(pStats), backgroundColor: colors, borderWidth: 0 }],
           },
           options: {
+            animation: false,
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-              legend: { position: "right", labels: { color: "#9ca3af" } },
-            },
+            plugins: { legend: { position: "right", labels: { color: "#9ca3af" } } },
           },
         });
       }
 
-      // --- อัปเดต throughput ทุก 1 วินาที ---
+      // Throughput counter
       setInterval(() => {
         if (document.getElementById("modeText").innerText === "RUNNING") {
           document.getElementById("pps").innerText = pCount + " PPS";
@@ -1151,90 +841,285 @@
         }
       }, 1000);
 
-      // --- ระบบนำทาง สลับ View ---
-      function switchView(viewName) {
-        // ซ่อนทุก view และลบ active ออกจากทุกปุ่ม
-        document
-          .querySelectorAll(".view-section")
-          .forEach((el) => el.classList.remove("active"));
-        document
-          .querySelectorAll(".menu-btn")
-          .forEach((el) => el.classList.remove("active"));
+      // ====================================================
+      // VIEW NAVIGATION
+      // ====================================================
+      function switchView(viewName, btnEl) {
+        document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
+        document.querySelectorAll(".menu-btn").forEach((el) => el.classList.remove("active"));
 
-        // แสดง view ที่เลือก
-        document.getElementById(`view-${viewName}`).classList.add("active");
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) target.classList.add("active");
+        if (btnEl)  btnEl.classList.add("active");
 
-        // ไฮไลต์ปุ่มที่เลือก
-        event.currentTarget.classList.add("active");
+        if (viewName === "admin") loadUserTable();
       }
 
-      // --- ระบบ Crypto Lab ---
-      function processCrypto(action) {
-        const algo = document.getElementById("cryptoAlgo").value;
-        const key = document.getElementById("cryptoKey").value;
-        const input = document.getElementById("cryptoInput").value;
-        const outputEl = document.getElementById("cryptoOutput");
-        const statusEl = document.getElementById("cryptoStatus");
-        const timeEl = document.getElementById("cryptoTime");
+      // ====================================================
+      // ADMIN — USER TABLE
+      // ====================================================
+      async function loadUserTable() {
+        const tbody = document.getElementById("userTable");
+        if (!tbody) return;
 
-        if (!input.trim()) {
-          alert("Please enter input text!");
-          return;
-        }
-        if (!key.trim()) {
-          alert("Please enter a secret key!");
-          return;
-        }
-
-        const startTime = performance.now();
-        let result = "";
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#6b7280;">Loading...</td></tr>';
 
         try {
-          if (action === "encrypt") {
-            // Encrypt
-            const encrypted = CryptoJS[algo].encrypt(input, key);
-            result = encrypted.toString(); // Base64
-            statusEl.innerText = `✅ Encrypted with ${algo}`;
-            statusEl.style.color = "var(--cyan)";
-          } else {
-            // Decrypt
-            const decrypted = CryptoJS[algo].decrypt(input, key);
-            result = decrypted.toString(CryptoJS.enc.Utf8);
+          const response = await fetch(`${SERVER_URL}/users`, {
+            method: "GET",
+            headers: { "role": window.currentRole || "" },
+          });
 
-            if (!result)
-              throw new Error(
-                "Decryption failed (Wrong key or invalid format)",
-              );
-
-            statusEl.innerText = `✅ Decrypted with ${algo}`;
-            statusEl.style.color = "var(--purple)";
+          // ✅ ตรวจสอบ content-type ก่อน parse JSON
+          const contentType = response.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) {
+            const text = await response.text();
+            console.error("❌ Server ตอบกลับไม่ใช่ JSON:", text.slice(0, 300));
+            tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);">❌ Server Error — ไม่ใช่ JSON (ดู Console)</td></tr>`;
+            return;
           }
 
-          outputEl.innerText = result;
-          outputEl.style.color = "var(--green)";
-        } catch (err) {
-          console.error("Crypto Error:", err);
-          outputEl.innerText = "Error: " + err.message;
-          outputEl.style.color = "var(--red)";
-          statusEl.innerText = "❌ Operation Failed";
-          statusEl.style.color = "var(--red)";  
+          if (response.status === 403) {
+            tbody.innerHTML = '<tr><td colspan="4" style="color:orange;">⚠️ Admin only</td></tr>';
+            return;
+          }
+
+          const users = await response.json();
+
+          if (!users || users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">ไม่พบผู้ใช้</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = users.map((user, index) => {
+            const isAdmin = user.role === "admin";
+            return `<tr>
+              <td>${index + 1}</td>
+              <td>${user.username}</td>
+              <td style="color:${isAdmin ? "var(--red)" : "var(--cyan)"};font-weight:bold;">${user.role.toUpperCase()}</td>
+              <td>
+                ${user.username !== "admin"
+                  ? `<button onclick="deleteUser('${user.username}')"
+                       style="color:var(--red);border:1px solid var(--red);background:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;">
+                       DELETE
+                     </button>`
+                  : `<span style="color:#4b5563;font-size:11px;">SYSTEM</span>`
+                }
+              </td>
+            </tr>`;
+          }).join("");
+
+        } catch (error) {
+          console.error("❌ loadUserTable error:", error);
+          tbody.innerHTML = `<tr><td colspan="4" style="color:var(--red);">❌ ${error.message}</td></tr>`;
+        }
+      }
+
+      // กรองชื่อในตาราง
+      function filterUsers() {
+        const query = document.getElementById("searchUser").value.toLowerCase();
+        document.querySelectorAll("#userTable tr").forEach((row) => {
+          const username = row.cells?.[1]?.innerText?.toLowerCase() || "";
+          row.style.display = username.includes(query) ? "" : "none";
+        });
+      }
+
+      // ====================================================
+      // ADMIN — DELETE USER
+      // ====================================================
+     async function deleteUser(username) {
+  if (!confirm(`คุณแน่ใจหรือไม่ที่จะลบผู้ใช้: ${username}?`)) return;
+
+  try {
+    const response = await fetch(`${SERVER_URL}/users/${username}`, {
+      method: "DELETE",
+      headers: { "role": window.currentRole },  // ✅ ใช้ role จริง ไม่ hardcode
+    });
+          const contentType = response.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) {
+            alert("❌ Server ตอบกลับผิดปกติ");
+            return;
+          }
+
+          const result = await response.json();
+          if (result.success) {
+            loadUserTable();
+          } else {
+            alert(result.message || "ลบไม่สำเร็จ");
+          }
+        } catch (error) {
+          alert("❌ เกิดข้อผิดพลาดในการลบ: " + error.message);
+        }
+      }
+
+      // ====================================================
+      // ADMIN — ADD USER MODAL
+      // ====================================================
+      function openAddUserModal() {
+        document.getElementById("newUsername").value = "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("newRole").value = "user";
+        document.getElementById("addUserError").style.display = "none";
+        document.getElementById("addUserModal").style.display = "flex";
+      }
+
+      function closeAddUserModal() {
+        document.getElementById("addUserModal").style.display = "none";
+      }
+
+      async function submitAddUser() {
+        const username = document.getElementById("newUsername").value.trim();
+        const password = document.getElementById("newPassword").value.trim();
+        const role     = document.getElementById("newRole").value;
+        const errEl    = document.getElementById("addUserError");
+
+        if (!username || !password) {
+          errEl.innerText = "กรุณากรอก Username และ Password";
+          errEl.style.display = "block";
+          return;
         }
 
-        const endTime = performance.now();
-        timeEl.innerText = `${(endTime - startTime).toFixed(2)} ms`;
+        try {
+          const response = await fetch(`${SERVER_URL}/users`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "role": "admin" },
+            body: JSON.stringify({ username, password, role }),
+          });
+
+          const contentType = response.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) {
+            errEl.innerText = "❌ Server ตอบกลับผิดปกติ";
+            errEl.style.display = "block";
+            return;
+          }
+
+          const result = await response.json();
+          if (result.success) {
+            closeAddUserModal();
+            loadUserTable();
+          } else {
+            errEl.innerText = result.message || "เพิ่มผู้ใช้ไม่สำเร็จ";
+            errEl.style.display = "block";
+          }
+        } catch (error) {
+          errEl.innerText = "❌ " + error.message;
+          errEl.style.display = "block";
+        }
+      }
+
+      // ====================================================
+      // CRYPTO LAB
+      // ====================================================
+      function updateKeyOptions() {
+        const algoEl       = document.getElementById("cryptoAlgo");
+        const keySizeSelect = document.getElementById("aesKeySize");
+        const ivInput      = document.getElementById("cryptoIV");
+        if (!algoEl || !keySizeSelect || !ivInput) return;
+
+        if (algoEl.value === "DES") {
+          keySizeSelect.innerHTML = `<option value="64">64-bit (Standard)</option><option value="128">128-bit (Triple DES)</option>`;
+          ivInput.placeholder = "Required: 8 characters for DES";
+        } else {
+          keySizeSelect.innerHTML = `<option value="256">256-bit</option><option value="192">192-bit</option><option value="128">128-bit</option>`;
+          ivInput.placeholder = "Required: 16 characters for AES";
+        }
+      }
+
+      function processAES(action) {
+        const startTime = performance.now();
+        const getEl = (id) => document.getElementById(id);
+
+        const els = {
+          algo:    getEl("cryptoAlgo"),
+          input:   getEl("cryptoInput"),
+          key:     getEl("cryptoKey"),
+          iv:      getEl("cryptoIV"),
+          mode:    getEl("aesMode"),
+          padding: getEl("aesPadding"),
+          keySize: getEl("aesKeySize"),
+          format:  getEl("outputFormat"),
+          output:  getEl("cryptoOutput"),
+          status:  getEl("cryptoStatus"),
+          time:    getEl("cryptoTime"),
+        };
+
+        const plainContainer = getEl("plainTextContainer");
+        const plainOutput    = getEl("plainTextOutput");
+        if (plainContainer) plainContainer.style.display = "none";
+        if (plainOutput)    plainOutput.innerText = "";
+
+        if (!els.input.value || !els.key.value) { alert("กรุณาใส่ข้อมูลทั้ง Input และ Secret Key"); return; }
+
+        const isDES         = els.algo.value === "DES";
+        const requiredIVLen = isDES ? 8 : 16;
+        const ivStr         = els.iv.value;
+
+        if (!ivStr) { alert(`❌ กรุณาใส่ค่า IV (จำเป็นสำหรับ ${els.algo.value})`); els.iv.focus(); return; }
+        if (ivStr.length !== requiredIVLen) {
+          alert(`❌ ค่า IV ของ ${els.algo.value} ต้องมีความยาว ${requiredIVLen} ตัวอักษรพอดี (ขณะนี้ ${ivStr.length} ตัว)`);
+          els.iv.focus(); return;
+        }
+
+        try {
+          const keyByteLen = parseInt(els.keySize.value) / 8;
+          const key    = CryptoJS.enc.Utf8.parse(els.key.value.padEnd(keyByteLen, "0").slice(0, keyByteLen));
+          const iv     = CryptoJS.enc.Utf8.parse(ivStr);
+          const config = {
+            mode:    CryptoJS.mode[els.mode.value]    || CryptoJS.mode.CBC,
+            padding: CryptoJS.pad[els.padding.value]  || CryptoJS.pad.Pkcs7,
+            iv:      iv,
+          };
+          const engine = isDES ? CryptoJS.DES : CryptoJS.AES;
+
+          if (action === "encrypt") {
+            const encrypted = engine.encrypt(els.input.value, key, config);
+            const result    = els.format.value === "Hex" ? encrypted.ciphertext.toString() : encrypted.toString();
+            els.output.innerText    = result;
+            els.output.style.color  = "#047857";
+            updateCryptoStatus(`${els.algo.value} ENCRYPTED`, "#10b981");
+          } else {
+            let decryptSource;
+            if (els.format.value === "Hex") {
+              decryptSource = CryptoJS.lib.CipherParams.create({ ciphertext: CryptoJS.enc.Hex.parse(els.input.value) });
+            } else {
+              decryptSource = els.input.value;
+            }
+            const decrypted = engine.decrypt(decryptSource, key, config);
+            const result    = decrypted.toString(CryptoJS.enc.Utf8);
+            if (!result) throw new Error("ถอดรหัสไม่สำเร็จ! กรุณาเช็ค Key และ IV ให้ตรงกับตอนเข้ารหัส");
+
+            els.output.innerText   = result;
+            els.output.style.color = "#0891b2";
+            if (plainContainer && plainOutput) { plainContainer.style.display = "block"; plainOutput.innerText = result; }
+            updateCryptoStatus(`${els.algo.value} DECRYPTED`, "#06b6d4");
+          }
+        } catch (e) {
+          console.error(e);
+          els.output.innerText    = "⚠️ ERROR: " + e.message;
+          els.output.style.color  = "#ef4444";
+          updateCryptoStatus("FAILED", "#ef4444");
+        }
+
+        els.time.innerText = `${Math.round(performance.now() - startTime)} ms`;
+      }
+
+      function updateCryptoStatus(text, color) {
+        const el = document.getElementById("cryptoStatus");
+        if (el) { el.innerText = text; el.style.color = color; }
       }
 
       function copyCryptoResult() {
-        const outText = document.getElementById("cryptoOutput").innerText;
-        if (!outText || outText === "Output will appear here...") return;
-
-        navigator.clipboard.writeText(outText).then(() => {
-          const btn = document.querySelector(".btn-copy");
-          const origText = btn.innerHTML;
-          btn.innerHTML = "✅ COPIED";
-          setTimeout(() => (btn.innerHTML = origText), 2000);
-        });
+        const text = document.getElementById("cryptoOutput").innerText;
+        if (text && !text.startsWith("⚠️")) {
+          navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector(".btn-copy");
+            if (btn) { const orig = btn.innerText; btn.innerText = "✅ COPIED"; setTimeout(() => btn.innerText = orig, 2000); }
+          });
+        }
       }
-    </script>5000
+
+      // Init on load
+      window.addEventListener("DOMContentLoaded", updateKeyOptions);
+    </script>
   </body>
 </html>

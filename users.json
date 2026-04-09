@@ -1,0 +1,7 @@
+{
+  "admin": { "password": "123", "role": "admin" },
+  "user1": { "password": "123", "role": "user" },
+  "user2": { "password": "123", "role": "user" },
+  "user3": { "password": "123", "role": "user" },
+  "Tony111": { "password": "123", "role": "user" }
+}
